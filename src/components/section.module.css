@@ -1,0 +1,32 @@
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+.head {
+  display: grid;
+  gap: var(--space-1);
+}
+.empty {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background-color: var(--hull-100);
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.emptyDots {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+}
+.emptyInner {
+  position: relative;
+  background: var(--hull-100);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: grid;
+  gap: var(--space-1);
+}

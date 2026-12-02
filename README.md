@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Waypoint
 
-## Getting Started
+Family command center. Course plotted, crew fed.
 
-First, run the development server:
+A private family app — shared shopping list, calendar, workouts, dinners, a personal meal plan and reminders — behind a per-person PIN. One Next.js PWA: phone app, desktop Command Deck, and an always-on counter tablet.
+
+- **Spec:** Waypoint build spec (Claude Docs)
+- **Design system:** tokens live in `design/tokens.json`; `npm run tokens` generates `src/app/tokens.css` (runs automatically before `dev` and `build`). Never use raw hex in components.
+
+## Run it locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in the Supabase values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apply the schema to your Supabase project from `supabase/migrations/` (Supabase CLI `supabase db push`, or paste into the SQL editor).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How access works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No accounts or passwords. On first launch the household is created with a passcode and the Captain's profile; the device gets a long-lived token (httpOnly cookie). The Airlock asks who you are and for a 4-digit PIN, checked on the server (scrypt hashes, 5 tries then a 30-second lockout). A good PIN yields a session token signed with the project's JWT secret carrying `household_id`, `member_id` and `member_role`; every table's row-level security policy reads those claims. Hashes and device tokens are only reachable with the service role, on the server.
 
-## Learn More
+Other devices join with the household passcode. Tick "shared device" for the counter tablet (profiles lock after an hour; Counter mode comes in phase 3).
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Path | What |
+| --- | --- |
+| `src/app/setup` | First run: household + Captain, or join with passcode |
+| `src/app/airlock` | Profile picker + PIN pad |
+| `src/app/(ship)/*` | Sections behind the Airlock, inside the shell (tab bar on phones, sidebar on desktop, quick-add everywhere) |
+| `src/lib/session.ts` | Device and PIN sessions, Supabase token signing |
+| `supabase/migrations` | Schema + RLS |
+| `public/sw.js` | Service worker: shell cache; only shared sections cached for offline |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Build phases
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Foundation** ← here
+2. Supply Run + quick add
+3. Captain's Log, Command Deck + Counter display
+4. Training Sims
+5. Galley
+6. Rations
+7. Ship's Alerts + push
+8. Flight Plan (Google Calendar)
+9. Crew

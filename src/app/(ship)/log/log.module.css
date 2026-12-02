@@ -1,0 +1,52 @@
+.banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--hull-100);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 768px) {
+  .banner {
+    padding: var(--space-8);
+  }
+}
+/* Dot grid fills the right third only. */
+.dots {
+  position: absolute;
+  inset: 0 0 0 66%;
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+.copy,
+.level {
+  position: relative;
+  max-width: 560px;
+}
+.copy {
+  display: grid;
+  gap: var(--space-2);
+}
+.sub {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.levelRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+.bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--hull-200);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  min-width: 8px;
+  background: var(--accent);
+  border-radius: inherit;
+}

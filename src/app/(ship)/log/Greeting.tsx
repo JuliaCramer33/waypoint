@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useMember } from "@/components/shell/MemberContext";
+import styles from "./log.module.css";
+
+function partOfDay(h: number) {
+  if (h < 12) return "Morning";
+  if (h < 17) return "Afternoon";
+  return "Evening";
+}
+
+export function Greeting() {
+  const me = useMember();
+  // Render the clock on the client so it uses the device's time zone.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => setNow(new Date()), []);
+
+  const date = now
+    ?.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
+    .replace(",", " ·")
+    .toUpperCase();
+  const who = me.is_captain ? "Captain" : me.name;
+
+  return (
+    <div className={styles.banner}>
+      <div className={`dot-grid ${styles.dots}`} aria-hidden />
+      <div className={styles.copy}>
+        <p className="t-label">{date ?? " "}</p>
+        <h2 className="t-hero">{now ? `${partOfDay(now.getHours())}, ${who}` : `Hello, ${who}`}</h2>
+        <p className={styles.sub}>Nothing on deck yet. Sections come online phase by phase.</p>
+      </div>
+      <div className={styles.level}>
+        <div className={styles.levelRow}>
+          <span className="t-label">Level 1</span>
+          <span className="t-label">0 / 300 XP</span>
+        </div>
+        <div className={styles.bar} role="progressbar" aria-valuenow={0} aria-valuemin={0} aria-valuemax={300} aria-label="XP to next level">
+          <span style={{ width: "0%" }} />
+        </div>
+      </div>
+    </div>
+  );
+}

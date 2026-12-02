@@ -1,0 +1,72 @@
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+  display: grid;
+  gap: var(--space-6);
+}
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+.form {
+  display: grid;
+  gap: var(--space-6);
+}
+.group {
+  display: grid;
+  gap: var(--space-4);
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  position: relative;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+.swatch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.swatch:has(input:checked) {
+  outline-color: var(--ink);
+}
+.swatch:has(input:focus-visible) {
+  outline-color: var(--accent-text);
+}
+.check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.error {
+  color: var(--alert);
+  margin: 0;
+}

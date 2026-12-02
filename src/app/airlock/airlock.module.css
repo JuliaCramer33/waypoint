@@ -1,0 +1,109 @@
+.page {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+.head {
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+}
+.crew {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.avatar {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: 0;
+  padding: var(--space-1);
+  cursor: pointer;
+  min-width: 72px;
+}
+.initial {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  background: var(--c);
+  color: var(--ink-on-accent);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display), var(--font-display-stack);
+  font-size: 28px;
+  font-weight: 600;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  opacity: 0.55;
+  transition: opacity 120ms;
+}
+.avatar[data-active="true"] .initial {
+  opacity: 1;
+  outline-color: var(--ink);
+}
+.name {
+  font-size: var(--type-small-size);
+  color: var(--ink-muted);
+}
+.avatar[data-active="true"] .name {
+  color: var(--ink);
+}
+.pad {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+.dots {
+  display: flex;
+  gap: var(--space-4);
+}
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--accent-text);
+}
+.dot[data-filled="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.status {
+  min-height: 24px;
+  margin: 0;
+  font-size: var(--type-small-size);
+  color: var(--ink-muted);
+  text-align: center;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: var(--space-4);
+}
+.key {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--hull-100);
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 28px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.key:active {
+  background: var(--hull-200);
+}
+.key:disabled {
+  opacity: 0.4;
+}
