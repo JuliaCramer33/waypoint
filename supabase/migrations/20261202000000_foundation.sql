@@ -9,17 +9,17 @@ create extension if not exists pgcrypto;
 
 -- ---------- claim helpers ----------
 create or replace function public.wp_household() returns uuid
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select nullif(auth.jwt() ->> 'household_id', '')::uuid
 $$;
 
 create or replace function public.wp_member() returns uuid
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select nullif(auth.jwt() ->> 'member_id', '')::uuid
 $$;
 
 create or replace function public.wp_is_adult() returns boolean
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select coalesce(auth.jwt() ->> 'member_role', '') = 'adult'
 $$;
 
@@ -173,7 +173,7 @@ create table public.ration_meals (
   date date not null,
   slot text not null check (slot in ('breakfast','lunch','dinner','snack')),
   name text not null,
-  values jsonb not null default '{}',
+  amounts jsonb not null default '{}', -- {target name: amount}
   logged boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid references public.crew_members(id) on delete set null
