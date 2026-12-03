@@ -89,7 +89,12 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
           </SectionPage>
         ) : (
           <SectionPage href="/log">
-            <LogDeck initial={initial} crew={crewMap} supply={supply} xp={view === "kid" ? 420 : 0} live={false} />
+            <LogDeck initial={initial} crew={crewMap} supply={supply} xp={view === "kid" ? 420 : 0}
+              openDuties={duties
+                .filter((d) => d.kind !== "chore" && !d.done_at && (d.assignee_id === null || d.assignee_id === (view === "kid" ? "c" : "a")))
+                .sort((x, y) => (x.due_on ?? "9999").localeCompare(y.due_on ?? "9999"))}
+              live={false}
+            />
           </SectionPage>
         )}
       </div>

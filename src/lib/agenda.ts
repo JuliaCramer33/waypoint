@@ -23,6 +23,7 @@ export type AgendaItem = {
   done?: boolean;
   repeat?: boolean; // a chore's daily copy; views show these for the coming week only
   xp?: number;
+  note?: string; // extra line detail, e.g. "Due Fri, Dec 25"
 };
 
 /** Items that can be checked off from any view. */

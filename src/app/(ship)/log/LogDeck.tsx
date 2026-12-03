@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { byDay, checkableBy, isOverdue, itemDay, type AgendaItem, type CrewMap } from "@/lib/agenda";
 import { dayLabel, startOfWeek, timeLabel, todayYmd, addDays, type Ymd } from "@/lib/dates";
@@ -12,7 +12,12 @@ import { AgendaList } from "@/components/agenda/AgendaList";
 import { SupplyPanel } from "@/components/SupplyPanel";
 import panel from "@/components/panel.module.css";
 import { useMember } from "@/components/shell/MemberContext";
+import { loadOpenDuties } from "@/app/actions/duties";
+import { dutyTitle, type Duty } from "@/lib/duties";
+import { useLiveTable } from "@/lib/useLiveTable";
 import { Greeting } from "./Greeting";
+
+const NEXT_DUTIES = 5;
 
 /**
  * Captain's Log on phones; the same panels reflow into the Command Deck on desktop.
@@ -22,12 +27,14 @@ export function LogDeck({
   crew,
   supply,
   xp: initialXp = 0,
+  openDuties = [],
   live = true,
 }: {
   initial: { from: Ymd; to: Ymd; items: AgendaItem[] };
   crew: CrewMap;
   supply: ListItem[];
   xp?: number;
+  openDuties?: Duty[];
   live?: boolean;
 }) {
   const agenda = useAgenda(initial, live);
@@ -35,6 +42,15 @@ export function LogDeck({
   const [xp, setXp] = useState(initialXp);
   const [cheer, setCheer] = useState<string | null>(null);
   useEffect(() => setXp(initialXp), [initialXp]);
+
+  // Open to-dos and homework, whatever their due date. Refreshed when the roster changes anywhere.
+  const [open, setOpen] = useState(openDuties);
+  useEffect(() => setOpen(openDuties), [openDuties]);
+  const refreshOpen = useCallback(async () => {
+    const r = await loadOpenDuties();
+    if (r.ok) setOpen(r.duties);
+  }, []);
+  useLiveTable("duties", refreshOpen, live);
   const [today, setToday] = useState<Ymd | null>(null);
   const [selected, setSelected] = useState<Ymd>(initial.from);
   const [weekStart, setWeekStart] = useState<Ymd>(initial.from);
@@ -57,15 +73,24 @@ export function LogDeck({
   const alerts = today
     ? agenda.items.filter((i) => i.kind === "alert" && (itemDay(i) === today || isOverdue(i, today, now)))
     : [];
-  // My duties (and the household's) for today, plus anything still open from before.
-  const duties = today
+  // Today's chores (mine and the household's), then my next open to-dos and homework.
+  const choresToday = today
     ? agenda.items.filter(
-        (i) =>
-          i.kind === "duty" &&
-          (i.ownerId === me.id || i.ownerId === null) &&
-          (itemDay(i) === today || isOverdue(i, today, now))
+        (i) => i.kind === "duty" && i.repeat && itemDay(i) === today && (i.ownerId === me.id || i.ownerId === null)
       )
     : [];
+  const nextDuties: AgendaItem[] = open.slice(0, NEXT_DUTIES).map((d) => ({
+    id: `duty:${d.id}`,
+    kind: "duty",
+    title: dutyTitle(d),
+    ...(d.due_on ? { date: d.due_on } : {}),
+    allDay: true,
+    ownerId: d.assignee_id,
+    done: Boolean(d.done_at),
+    note: d.due_on ? `Due ${today ? dayLabel(d.due_on, today) : d.due_on}` : "No date",
+  }));
+  const duties = [...choresToday, ...nextDuties];
+
   const dinner = todays.find((i) => i.kind === "dinner");
   const sim = todays.find((i) => i.kind === "sim");
   const next = agenda.items
@@ -74,9 +99,12 @@ export function LogDeck({
 
   async function done(i: AgendaItem) {
     agenda.patch(i.id, { done: !i.done });
+    const dutyId = i.id.startsWith("duty:") && !i.repeat ? i.id.slice(5) : null;
+    if (dutyId) setOpen((cur) => cur.map((d) => (d.id === dutyId ? { ...d, done_at: i.done ? null : new Date().toISOString() } : d)));
     const res = await setItemDone(i.id, !i.done);
     if (!res.ok) {
       agenda.patch(i.id, { done: i.done });
+      refreshOpen();
       setCheer("Couldn't save that. Try again.");
       return;
     }
@@ -117,7 +145,7 @@ export function LogDeck({
             <h2 className="t-label">Duty Roster</h2>
             <Link href="/duties">All duties</Link>
           </div>
-          <AgendaList items={duties} crew={crew} onDone={done} canCheck={checkableBy(me)} compact emptyText="Nothing on your list today." />
+          <AgendaList items={duties} crew={crew} onDone={done} canCheck={checkableBy(me)} compact emptyText="Nothing on your list. Add one with the + button." />
           <p className="t-small" role="status" aria-live="polite">
             {cheer ?? " "}
           </p>

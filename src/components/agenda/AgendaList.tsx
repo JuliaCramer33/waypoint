@@ -51,6 +51,7 @@ export function AgendaList({
               {i.title}
               <small>
                 {who ?? "Crew"}
+                {i.note ? ` · ${i.note}` : ""}
                 {compact && !i.allDay && i.at ? ` · ${timeLabel(i.at)}` : ""}
                 {i.xp ? ` · +${i.xp} XP` : ""}
               </small>

@@ -93,3 +93,26 @@ export async function loadRoster(): Promise<{ ok: boolean; duties: Duty[]; logs:
     return { ok: false, duties: [], logs: [] };
   }
 }
+
+/**
+ * The caller's open to-dos and homework (theirs and the household's), soonest
+ * due first and undated last. Feeds the Duty Roster card on Captain's Log.
+ */
+export async function loadOpenDuties(limit = 20): Promise<{ ok: boolean; duties: Duty[] }> {
+  try {
+    const a = await requireActor();
+    let q = supabaseAs(a.token)
+      .from("duties")
+      .select(DUTY_COLUMNS)
+      .neq("kind", "chore")
+      .is("done_at", null)
+      .order("due_on", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    q = a.memberId ? q.or(`assignee_id.eq.${a.memberId},assignee_id.is.null`) : q.is("assignee_id", null);
+    const { data, error } = await q;
+    return { ok: !error, duties: (data ?? []) as Duty[] };
+  } catch {
+    return { ok: false, duties: [] };
+  }
+}
