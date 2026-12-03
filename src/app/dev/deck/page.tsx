@@ -13,6 +13,7 @@ import { dutyItems, type Duty, type DutyLog } from "@/lib/duties";
 import { DutyRoster } from "@/app/(ship)/duties/DutyRoster";
 import { SimDeck } from "@/app/(ship)/sims/SimDeck";
 import { STARTER_SIMS, type Sim } from "@/lib/sims";
+import { CrewRoster } from "@/app/(ship)/crew/CrewRoster";
 import { GalleyDeck } from "@/app/(ship)/galley/GalleyDeck";
 import { STARTER_MEALS, type Meal } from "@/lib/galley";
 
@@ -118,7 +119,11 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
   return (
     <MemberProvider member={view === "kid" || view === "galley-kid" ? crew[2] : crew[0]}>
       <div className={shell.main}>
-        {view === "galley" || view === "galley-kid" || view === "galley-empty" ? (
+        {view === "crew" ? (
+          <SectionPage href="/crew">
+            <CrewRoster crew={crew} />
+          </SectionPage>
+        ) : view === "galley" || view === "galley-kid" || view === "galley-empty" ? (
           <SectionPage href="/galley">
             <GalleyDeck initial={view === "galley-empty" ? { ok: true, meals: [], dinners: [], votes: [], events: [] } : galley} crew={crew} live={false} />
           </SectionPage>

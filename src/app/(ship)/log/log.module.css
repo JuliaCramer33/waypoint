@@ -50,3 +50,30 @@
   background: var(--accent);
   border-radius: inherit;
 }
+.tools {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  display: flex;
+  gap: var(--space-1);
+}
+.tool {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  font-size: var(--type-small-size);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tool:hover {
+  background: var(--hull-200);
+  color: var(--ink);
+}

@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useMember } from "@/components/shell/MemberContext";
 import { QuickAddField } from "@/components/QuickAddField";
+import Link from "next/link";
+import { Lock, Users } from "lucide-react";
+import { lock } from "@/app/actions/airlock";
 import { levelOf } from "@/lib/levels";
 import styles from "./log.module.css";
 
@@ -28,6 +31,14 @@ export function Greeting({ onDeck, xp = 0 }: { onDeck: number | null; xp?: numbe
   return (
     <div className={styles.banner}>
       <div className={`dot-grid ${styles.dots}`} aria-hidden />
+      <form action={lock} className={styles.tools}>
+        <Link href="/crew" className={styles.tool}>
+          <Users size={18} strokeWidth={1.5} aria-hidden /> Crew
+        </Link>
+        <button className={styles.tool}>
+          <Lock size={18} strokeWidth={1.5} aria-hidden /> Switch profile
+        </button>
+      </form>
       <div className={styles.copy}>
         <p className="t-label">{date ?? " "}</p>
         <h2 className="t-hero">{now ? `${partOfDay(now.getHours())}, ${who}` : `Hello, ${who}`}</h2>
