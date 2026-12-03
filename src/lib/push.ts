@@ -71,7 +71,7 @@ export async function sendPush(sub: Sub, msg: PushMessage): Promise<boolean> {
         TTL: 60 * 60 * 6,
         urgency: "normal",
         // How push services reach the sender: the app's own address, no personal email.
-        vapidDetails: { subject: "https://waypoint-juliacramer33.vercel.app", publicKey: k.publicKey, privateKey: k.privateKey },
+        vapidDetails: { subject: "https://waypoint-sigma-ivory.vercel.app", publicKey: k.publicKey, privateKey: k.privateKey },
       }
     );
     await supabaseAdmin().from("push_subscriptions").update({ last_ok_at: new Date().toISOString() }).eq("id", sub.id);
