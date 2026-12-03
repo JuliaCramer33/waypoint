@@ -11,7 +11,7 @@ function partOfDay(h: number) {
   return "Evening";
 }
 
-export function Greeting() {
+export function Greeting({ onDeck }: { onDeck: number | null }) {
   const me = useMember();
   // Render the clock on the client so it uses the device's time zone.
   const [now, setNow] = useState<Date | null>(null);
@@ -29,7 +29,13 @@ export function Greeting() {
       <div className={styles.copy}>
         <p className="t-label">{date ?? " "}</p>
         <h2 className="t-hero">{now ? `${partOfDay(now.getHours())}, ${who}` : `Hello, ${who}`}</h2>
-        <p className={styles.sub}>Nothing on deck yet. Sections come online phase by phase.</p>
+        <p className={styles.sub}>
+          {onDeck === null
+            ? " "
+            : onDeck === 0
+              ? "Nothing on deck today. Clear skies."
+              : `${onDeck} ${onDeck === 1 ? "thing" : "things"} on deck today.`}
+        </p>
       </div>
       <div className={styles.level}>
         <div className={styles.levelRow}>

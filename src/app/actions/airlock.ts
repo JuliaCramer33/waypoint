@@ -54,5 +54,6 @@ export async function unlock(memberId: string, pin: string): Promise<UnlockResul
 
 export async function lock() {
   await clearSession();
-  redirect("/airlock");
+  const device = await currentDevice();
+  redirect(device?.counter_mode ? "/bridge" : "/airlock");
 }

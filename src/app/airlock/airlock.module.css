@@ -107,3 +107,13 @@
 .key:disabled {
   opacity: 0.4;
 }
+
+.back {
+  justify-self: center;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}

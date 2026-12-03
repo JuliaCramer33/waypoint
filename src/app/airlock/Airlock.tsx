@@ -2,14 +2,25 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Delete } from "lucide-react";
 import { unlock } from "@/app/actions/airlock";
 import type { CrewMember } from "@/lib/crew";
 import styles from "./airlock.module.css";
 
-export function Airlock({ crew }: { crew: CrewMember[] }) {
+export function Airlock({
+  crew,
+  initialMemberId,
+  counter = false,
+}: {
+  crew: CrewMember[];
+  initialMemberId?: string;
+  counter?: boolean;
+}) {
   const router = useRouter();
-  const [picked, setPicked] = useState<CrewMember | null>(crew.length === 1 ? crew[0] : null);
+  const [picked, setPicked] = useState<CrewMember | null>(
+    crew.find((m) => m.id === initialMemberId) ?? (crew.length === 1 ? crew[0] : null)
+  );
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [lockedFor, setLockedFor] = useState(0);
@@ -57,6 +68,11 @@ export function Airlock({ crew }: { crew: CrewMember[] }) {
         <p className="t-label">Airlock · Enter PIN</p>
         <h1 className="t-hero">{picked ? `Welcome back, ${picked.name}` : "Who's coming aboard?"}</h1>
       </header>
+      {counter && (
+        <Link href="/bridge" className={styles.back}>
+          Back to the Bridge
+        </Link>
+      )}
 
       <ul className={styles.crew} aria-label="Crew">
         {crew.map((m) => (

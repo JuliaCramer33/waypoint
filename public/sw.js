@@ -2,11 +2,12 @@
 // Phase 1: app-shell caching so the installed app opens offline.
 // Pages are network-first (fresh data wins), static assets cache-first.
 // Only shared sections are kept for offline reading; personal screens
-// (Captain's Log, Sims, Rations) are never written to the cache.
+// (Captain's Log, Flight Plan, Sims, Rations, the Bridge) are never written to the cache.
 // Push handlers arrive in phase 7.
-const CACHE = "waypoint-v1";
+const CACHE = "waypoint-v2";
 const SHELL = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
-const OFFLINE_PAGES = ["/supply", "/galley", "/plan"];
+// Flight Plan is not cached: it carries the viewer's own sims and private reminders.
+const OFFLINE_PAGES = ["/supply", "/galley"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

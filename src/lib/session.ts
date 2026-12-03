@@ -103,3 +103,30 @@ export async function setSessionCookie(token: string, maxAgeSeconds: number) {
 export async function clearSession() {
   (await cookies()).delete(SESSION_COOKIE);
 }
+
+export type Actor = {
+  token: string;
+  householdId: string;
+  memberId: string | null; // null = the counter's shared Bridge, no PIN
+  exp: number;
+};
+
+/**
+ * Who is acting: the unlocked crew member, or, on a counter-mode device with no
+ * PIN session, the household itself. The household token can only reach shared
+ * data (RLS: personal rows need a member_id).
+ */
+export async function currentActor(): Promise<Actor | null> {
+  const s = await currentSession();
+  if (s) return { token: s.token, householdId: s.householdId, memberId: s.memberId, exp: s.exp };
+  const d = await currentDevice();
+  if (!d?.counter_mode) return null;
+  const exp = Math.floor(Date.now() / 1000) + 60 * 60;
+  return { token: await signSupabaseToken(d.household_id, null, 60 * 60), householdId: d.household_id, memberId: null, exp };
+}
+
+export async function requireActor(): Promise<Actor> {
+  const a = await currentActor();
+  if (!a) throw new Error("locked");
+  return a;
+}

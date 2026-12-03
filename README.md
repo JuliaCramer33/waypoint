@@ -21,7 +21,7 @@ Apply the schema to your Supabase project from `supabase/migrations/` (Supabase 
 
 No accounts or passwords. On first launch the household is created with a passcode and the Captain's profile; the device gets a long-lived token (httpOnly cookie). The Airlock asks who you are and for a 4-digit PIN, checked on the server (scrypt hashes, 5 tries then a 30-second lockout). A good PIN yields a session token signed with the project's JWT secret carrying `household_id`, `member_id` and `member_role`; every table's row-level security policy reads those claims. Hashes and device tokens are only reachable with the service role, on the server.
 
-Other devices join with the household passcode. Tick "shared device" for the counter tablet (profiles lock after an hour; Counter mode comes in phase 3).
+Other devices join with the household passcode. Tick "shared device" for the counter tablet: it opens on the Bridge (the family's shared home, no PIN), personal views lock and return to the Bridge after a minute untouched, and night hours are set from the gear on the Bridge.
 
 ## Layout
 
@@ -36,12 +36,17 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 
 ## Build phases
 
-1. **Foundation** ← here
-2. Supply Run + quick add
-3. Captain's Log, Command Deck + Counter display
-4. Training Sims
-5. Galley
-6. Rations
-7. Ship's Alerts + push
-8. Flight Plan (Google Calendar)
-9. Crew
+1. Foundation ✅
+2. Supply Run + quick add ✅
+3. Captain's Log, Command Deck, Counter display (Bridge) and the Flight Plan views ✅
+4. Duty Roster: to-dos, chores, homework
+5. Training Sims
+6. Galley (check in with the owner before starting)
+7. Rations (check in with the owner before starting)
+8. Ship's Alerts + push
+9. Flight Plan Google Calendar sync, day suggestions, Google Tasks
+10. Crew
+
+Later, parked: Comms (a talk-or-type assistant).
+
+Dev previews with sample data (not in production): `/dev/supply`, `/dev/deck?view=log|plan|bridge`.

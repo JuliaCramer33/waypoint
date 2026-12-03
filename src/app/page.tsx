@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   if (!isConfigured()) return <NotConfigured />;
-  if (!(await currentDevice())) redirect("/setup");
-  if (!(await currentSession())) redirect("/airlock");
+  const device = await currentDevice();
+  if (!device) redirect("/setup");
+  if (!(await currentSession())) redirect(device.counter_mode ? "/bridge" : "/airlock");
   redirect("/log");
 }

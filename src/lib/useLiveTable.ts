@@ -17,12 +17,17 @@ const REFRESH_MS = 45 * 60 * 1000; // tokens last an hour
  * filtered by RLS with the crew member's own token. When the app comes back to
  * the foreground (a phone waking up), the page re-fetches to catch anything missed.
  */
-export function useLiveTable<T extends { id: string }>(table: string, onEvent: (e: LiveEvent<T>) => void) {
+export function useLiveTable<T extends { id: string }>(
+  table: string,
+  onEvent: (e: LiveEvent<T>) => void,
+  enabled = true
+) {
   const handler = useRef(onEvent);
   handler.current = onEvent;
   const router = useRouter();
 
   useEffect(() => {
+    if (!enabled) return;
     const supabase = supabaseBrowser();
     let channel: RealtimeChannel | null = null;
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -33,7 +38,7 @@ export function useLiveTable<T extends { id: string }>(table: string, onEvent: (
       if (!auth || cancelled) return;
       supabase.realtime.setAuth(auth.token);
       channel = supabase
-        .channel(`${table}:${auth.householdId}`)
+        .channel(`${table}:${auth.householdId}:${Math.random().toString(36).slice(2, 8)}`)
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table, filter: `household_id=eq.${auth.householdId}` },
@@ -65,5 +70,5 @@ export function useLiveTable<T extends { id: string }>(table: string, onEvent: (
       document.removeEventListener("visibilitychange", onVisible);
       if (channel) supabase.removeChannel(channel);
     };
-  }, [table, router]);
+  }, [table, router, enabled]);
 }

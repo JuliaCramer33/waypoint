@@ -8,7 +8,8 @@ import { Airlock } from "./Airlock";
 
 export const dynamic = "force-dynamic";
 
-export default async function AirlockPage() {
+export default async function AirlockPage({ searchParams }: { searchParams: Promise<{ member?: string }> }) {
+  const { member } = await searchParams;
   if (!isConfigured()) return <NotConfigured />;
   const device = await currentDevice();
   if (!device) redirect("/setup");
@@ -20,5 +21,5 @@ export default async function AirlockPage() {
     .order("is_captain", { ascending: false })
     .order("created_at");
 
-  return <Airlock crew={(data ?? []) as CrewMember[]} />;
+  return <Airlock crew={(data ?? []) as CrewMember[]} initialMemberId={member} counter={device.counter_mode} />;
 }

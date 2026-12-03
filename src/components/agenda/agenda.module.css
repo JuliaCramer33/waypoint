@@ -1,0 +1,362 @@
+/* ---------- one item ---------- */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.item {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--hull-200);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 4px 0 0 var(--stripe, var(--ship-text));
+}
+.compact .item {
+  grid-template-columns: 1fr auto;
+}
+.compact .time,
+.compact .kind {
+  display: none;
+}
+.compact .item {
+  padding-left: var(--space-2);
+  margin-left: 0;
+}
+.time {
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 13px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.title small {
+  display: block;
+  font-size: var(--type-small-size);
+  color: var(--ink-muted);
+}
+.done .title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.overdue {
+  color: var(--alert);
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: var(--space-1);
+}
+.kind {
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.doneBtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--hull-100);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  font-size: 14px;
+}
+.none {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* ---------- week strip ---------- */
+.strip {
+  display: grid;
+  grid-template-columns: auto repeat(7, 1fr) auto;
+  gap: var(--space-1);
+  align-items: stretch;
+}
+.navBtn {
+  min-width: 36px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.navBtn:hover {
+  background: var(--hull-200);
+  color: var(--ink);
+}
+.day {
+  min-height: 68px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+}
+.day:hover {
+  background: var(--hull-200);
+}
+.day[aria-pressed="true"] {
+  background: var(--hull-200);
+  border-color: var(--line);
+}
+.dow {
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.num {
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 18px;
+  font-weight: 600;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+.isToday .num {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+.dots {
+  display: flex;
+  gap: 3px;
+  min-height: 6px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--c);
+}
+
+/* ---------- Flight Plan ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.seg button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--hull-200);
+  color: var(--ink);
+  font-weight: 600;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.navLabel {
+  min-width: 10rem;
+  text-align: center;
+  font-weight: 600;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--hull-100);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--ship-text);
+  color: var(--ink);
+  background: var(--hull-200);
+}
+.chipDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--c);
+}
+
+.listDays {
+  display: grid;
+  gap: var(--space-6);
+}
+.dayGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.week {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .week .dayGroup {
+    align-content: start;
+    min-height: 240px;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--hull-100);
+  }
+}
+.todayCol .dayHead span:first-child {
+  color: var(--accent-text);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.mHead {
+  text-align: center;
+  padding: var(--space-2) 0;
+  background: var(--hull-100);
+  border-bottom: 1px solid var(--line);
+}
+.mCell {
+  min-height: 56px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--hull-000);
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  text-align: left;
+}
+.mCell:nth-child(7n) {
+  border-right: 0;
+}
+.mCell[aria-pressed="true"] {
+  background: var(--hull-200);
+}
+.mOut {
+  color: var(--ink-muted);
+  opacity: 0.6;
+}
+.mNum {
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 14px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+.mToday .mNum {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+.mTitles {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .mCell {
+    min-height: 104px;
+  }
+  .mTitles {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .mTitles span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: var(--space-1);
+    box-shadow: inset 2px 0 0 var(--c);
+  }
+  .mCell .dots {
+    display: none;
+  }
+}
+
+.empty {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--hull-100);
+}
+.emptyDots {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+}
+.emptyInner {
+  position: relative;
+  background: var(--hull-100);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: grid;
+  gap: var(--space-1);
+  max-width: 420px;
+}
+.more {
+  justify-self: start;
+}
