@@ -1,14 +1,15 @@
 "use client";
 
-import { CalendarDays, Check, CookingPot, Dumbbell, BellRing } from "lucide-react";
-import { ownerColor, type AgendaItem, type AgendaKind, type CrewMap } from "@/lib/agenda";
-import { timeLabel } from "@/lib/dates";
+import { CalendarDays, Check, CookingPot, Dumbbell, BellRing, ListChecks } from "lucide-react";
+import { isCheckable, isOverdue, ownerColor, type AgendaItem, type AgendaKind, type CrewMap } from "@/lib/agenda";
+import { timeLabel, todayYmd } from "@/lib/dates";
 import styles from "./agenda.module.css";
 
 const ICON: Record<AgendaKind, typeof CalendarDays> = {
   event: CalendarDays,
   dinner: CookingPot,
   alert: BellRing,
+  duty: ListChecks,
   sim: Dumbbell,
 };
 
@@ -17,22 +18,26 @@ export function AgendaList({
   items,
   crew,
   onDone,
+  canCheck = () => true,
   compact,
   emptyText = "Nothing scheduled.",
 }: {
   items: AgendaItem[];
   crew: CrewMap;
   onDone?: (item: AgendaItem) => void;
+  /** Whether this viewer may check the item off (RLS has the final say). */
+  canCheck?: (item: AgendaItem) => boolean;
   compact?: boolean;
   emptyText?: string;
 }) {
   if (!items.length) return <p className={styles.none}>{emptyText}</p>;
   const now = Date.now();
+  const today = todayYmd();
   return (
     <ul className={`${styles.items} ${compact ? styles.compact : ""}`}>
       {items.map((i) => {
         const Icon = ICON[i.kind];
-        const overdue = i.kind === "alert" && !i.done && i.at && Date.parse(i.at) < now;
+        const overdue = isOverdue(i, today, now);
         const who = i.ownerId ? crew[i.ownerId]?.name : "Everyone";
         return (
           <li
@@ -47,9 +52,10 @@ export function AgendaList({
               <small>
                 {who ?? "Crew"}
                 {compact && !i.allDay && i.at ? ` · ${timeLabel(i.at)}` : ""}
+                {i.xp ? ` · +${i.xp} XP` : ""}
               </small>
             </span>
-            {i.kind === "alert" && onDone ? (
+            {isCheckable(i) && onDone && canCheck(i) ? (
               <button
                 className={styles.doneBtn}
                 onClick={() => onDone(i)}

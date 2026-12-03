@@ -1,12 +1,13 @@
 import type { CrewColor } from "./crew";
 import { ymd, type Ymd } from "./dates";
 
-export type AgendaKind = "event" | "dinner" | "alert" | "sim";
+export type AgendaKind = "event" | "dinner" | "alert" | "duty" | "sim";
 
 export const KIND_LABEL: Record<AgendaKind, string> = {
   event: "Events",
   dinner: "Dinners",
   alert: "Reminders",
+  duty: "Duties",
   sim: "Sims",
 };
 
@@ -20,7 +21,20 @@ export type AgendaItem = {
   allDay: boolean;
   ownerId: string | null; // null = the whole household
   done?: boolean;
+  repeat?: boolean; // a chore's daily copy; views show these for the coming week only
+  xp?: number;
 };
+
+/** Items that can be checked off from any view. */
+export const isCheckable = (i: AgendaItem) => i.kind === "alert" || i.kind === "duty";
+
+/** Not done and its day (or time) has passed. Chores never go overdue; they reset daily. */
+export function isOverdue(i: AgendaItem, today: string, now = Date.now()) {
+  if (i.done || i.repeat) return false;
+  if (i.kind === "alert" && i.at) return Date.parse(i.at) < now;
+  if (i.kind === "duty" && i.date) return i.date < today;
+  return false;
+}
 
 export type CrewMap = Record<string, { name: string; color: CrewColor }>;
 
@@ -50,4 +64,9 @@ export function byDay(items: AgendaItem[]): Map<Ymd, AgendaItem[]> {
 export function ownerColor(ownerId: string | null, crew: CrewMap) {
   const c = ownerId ? crew[ownerId]?.color : undefined;
   return c ? `var(--crew-${c}-text)` : "var(--ship-text)";
+}
+
+/** Adults check anything; kids their own and the household's; the counter only the household's. */
+export function checkableBy(viewer: { id: string; role: "adult" | "kid" } | null) {
+  return (i: AgendaItem) => i.ownerId === null || (viewer !== null && (viewer.role === "adult" || i.ownerId === viewer.id));
 }

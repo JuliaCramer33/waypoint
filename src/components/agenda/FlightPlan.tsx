@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { byDay, KIND_LABEL, ownerColor, type AgendaItem, type AgendaKind, type CrewMap } from "@/lib/agenda";
+import { byDay, checkableBy, KIND_LABEL, ownerColor, type AgendaItem, type AgendaKind, type CrewMap } from "@/lib/agenda";
 import {
   addDays,
   addMonths,
@@ -17,8 +17,9 @@ import {
   type Ymd,
 } from "@/lib/dates";
 import { useAgenda } from "@/lib/useAgenda";
-import { setAlertDone } from "@/app/actions/agenda";
+import { setItemDone } from "@/app/actions/agenda";
 import { AgendaList } from "./AgendaList";
+import { useMember } from "@/components/shell/MemberContext";
 import styles from "./agenda.module.css";
 
 type View = "list" | "week" | "month";
@@ -40,6 +41,7 @@ export function FlightPlan({
   live?: boolean;
 }) {
   const agenda = useAgenda(initial, live);
+  const me = useMember();
   const [today, setToday] = useState<Ymd | null>(null);
   const [view, setView] = useState<View>("list");
   const [anchor, setAnchor] = useState<Ymd>(initial.from);
@@ -100,7 +102,7 @@ export function FlightPlan({
 
   async function done(i: AgendaItem) {
     agenda.patch(i.id, { done: !i.done });
-    const res = await setAlertDone(i.id.slice("alert:".length), !i.done);
+    const res = await setItemDone(i.id, !i.done);
     if (!res.ok) agenda.patch(i.id, { done: i.done });
   }
 
@@ -190,7 +192,7 @@ export function FlightPlan({
                   <h2 className={`t-label ${styles.dayHead}`}>
                     <span>{dayLabel(d, today ?? undefined)}</span>
                   </h2>
-                  <AgendaList items={grouped.get(d)!} crew={crew} onDone={done} />
+                  <AgendaList items={grouped.get(d)!} crew={crew} onDone={done} canCheck={checkableBy(me)} />
                 </section>
               ))}
             <button className={`btn ${styles.more}`} onClick={() => setListWeeks((w) => w + 4)}>
@@ -209,7 +211,7 @@ export function FlightPlan({
                 <span>{weekdayShort(d)}</span>
                 <span>{fromYmd(d).getDate()}</span>
               </h2>
-              <AgendaList items={grouped.get(d) ?? []} crew={crew} onDone={done} compact emptyText="—" />
+              <AgendaList items={grouped.get(d) ?? []} crew={crew} onDone={done} canCheck={checkableBy(me)} compact emptyText="—" />
             </section>
           ))}
         </div>
@@ -256,7 +258,7 @@ export function FlightPlan({
             <h2 className={`t-label ${styles.dayHead}`}>
               <span>{dayLabel(selected, today ?? undefined)}</span>
             </h2>
-            <AgendaList items={grouped.get(selected) ?? []} crew={crew} onDone={done} />
+            <AgendaList items={grouped.get(selected) ?? []} crew={crew} onDone={done} canCheck={checkableBy(me)} />
           </section>
         </>
       )}

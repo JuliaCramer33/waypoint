@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { requireActor, signSupabaseToken } from "@/lib/session";
 import { supabaseAs } from "@/lib/supabase";
 import type { AgendaItem } from "@/lib/agenda";
+import { DUTY_COLUMNS, dutyItems, type Duty, type DutyLog } from "@/lib/duties";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -25,13 +27,16 @@ export async function loadAgenda(
     const lo = new Date(Date.parse(from) - DAY).toISOString();
     const hi = new Date(Date.parse(to) + 2 * DAY).toISOString();
 
-    const [events, dinners, alerts, sims] = await Promise.all([
+    const [events, dinners, alerts, sims, duties, logs] = await Promise.all([
       db.from("calendar_cache").select("id, title, starts_at, all_day, member_id").gte("starts_at", lo).lt("starts_at", hi),
       db.from("dinner_plan").select("id, date, free_text, cook_id, recipes(name)").gte("date", from).lte("date", to),
       db.from("alerts").select("id, title, due_at, owner_id, done_at").not("due_at", "is", null).gte("due_at", lo).lt("due_at", hi),
       a.memberId
         ? db.from("sim_schedule").select("id, date, is_rest, member_id, sims(name, minutes)").gte("date", from).lte("date", to)
         : Promise.resolve({ data: [], error: null }),
+      // Dated to-dos and homework in range, plus anything still open from before it; all chores.
+      db.from("duties").select(DUTY_COLUMNS).or(`kind.eq.chore,and(due_on.lte.${to},or(due_on.gte.${from},done_at.is.null))`),
+      db.from("duty_logs").select("duty_id, on_date, member_id, xp").gte("on_date", from).lte("on_date", to),
     ]);
 
     const items: AgendaItem[] = [];
@@ -68,28 +73,41 @@ export async function loadAgenda(
         ownerId: s.member_id,
       });
     }
-    const ok = !events.error && !dinners.error && !alerts.error && !sims.error;
+    items.push(...dutyItems((duties.data ?? []) as Duty[], (logs.data ?? []) as DutyLog[], from, to));
+    const ok = !events.error && !dinners.error && !alerts.error && !sims.error && !duties.error && !logs.error;
     return { ok, items };
   } catch {
     return { ok: false, items: [] };
   }
 }
 
-/** Mark a reminder done (or not). RLS keeps people to their own and the household's. */
-export async function setAlertDone(
-  id: string,
+/**
+ * Check an item off (or back on) from any view. Item ids look like
+ * "alert:<id>", "duty:<id>" or, for a chore's day, "duty:<id>:<YYYY-MM-DD>".
+ * RLS and wp_set_duty_done() decide who may: on the counter, only household items.
+ */
+export async function setItemDone(
+  itemId: string,
   done: boolean,
   scope: "me" | "household" = "me"
-): Promise<{ ok: boolean }> {
+): Promise<{ ok: boolean; xp: number }> {
   try {
     const a = await householdIf(scope === "household");
-    const { error } = await supabaseAs(a.token)
-      .from("alerts")
-      .update({ done_at: done ? new Date().toISOString() : null })
-      .eq("id", id);
-    return { ok: !error };
+    const db = supabaseAs(a.token);
+    const [kind, id, day] = itemId.split(":");
+    if (kind === "alert") {
+      const { error } = await db.from("alerts").update({ done_at: done ? new Date().toISOString() : null }).eq("id", id);
+      return { ok: !error, xp: 0 };
+    }
+    if (kind === "duty") {
+      if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, xp: 0 };
+      const { data, error } = await db.rpc("wp_set_duty_done", { p_duty: id, p_done: done, p_on_date: day ?? null });
+      if (!error) revalidatePath("/duties");
+      return { ok: !error, xp: error ? 0 : Number(data ?? 0) };
+    }
+    return { ok: false, xp: 0 };
   } catch {
-    return { ok: false };
+    return { ok: false, xp: 0 };
   }
 }
 

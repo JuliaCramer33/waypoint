@@ -9,6 +9,8 @@ import { FlightPlan } from "@/components/agenda/FlightPlan";
 import { LogDeck } from "@/app/(ship)/log/LogDeck";
 import { Bridge } from "@/app/bridge/Bridge";
 import shell from "@/components/shell/shell.module.css";
+import { dutyItems, type Duty, type DutyLog } from "@/lib/duties";
+import { DutyRoster } from "@/app/(ship)/duties/DutyRoster";
 
 // Development-only preview of the calendar, home and counter screens with sample data.
 export default async function DevDeck({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
@@ -40,6 +42,19 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
     { id: "event:5", kind: "event", title: "Grandma visits", date: addDays(today, 4), allDay: true, ownerId: null },
     { id: "event:6", kind: "event", title: "Piano recital", at: at(9, 18, 30), allDay: false, ownerId: "c" },
   ];
+  const base = { notes: null, subject: null, done_at: null, created_by: "a", created_at: at(-2, 9), repeat_days: [] as number[], xp: 0, due_on: null as string | null };
+  const duties: Duty[] = [
+    { ...base, id: "d1", kind: "todo", title: "Take the TV to electronics recycling", assignee_id: "b", due_on: addDays(today, 22) },
+    { ...base, id: "d2", kind: "homework", title: "Worksheet page 42", subject: "Math", assignee_id: "c", due_on: addDays(today, 1) },
+    { ...base, id: "d3", kind: "homework", title: "Read chapter 3", subject: "Reading", assignee_id: "c", due_on: addDays(today, -1) },
+    { ...base, id: "d4", kind: "chore", title: "Feed the cat", assignee_id: "c", xp: 10 },
+    { ...base, id: "d5", kind: "chore", title: "Empty the dishwasher", assignee_id: "c", xp: 15, repeat_days: [2, 4] },
+    { ...base, id: "d6", kind: "todo", title: "Renew car registration", assignee_id: "a", due_on: today },
+    { ...base, id: "d7", kind: "todo", title: "Buy a birthday gift for Nana", assignee_id: null },
+    { ...base, id: "d8", kind: "chore", title: "Take out the trash", assignee_id: null, xp: 10, repeat_days: [0, 3] },
+  ];
+  const logs: DutyLog[] = [{ duty_id: "d4", on_date: today, member_id: "c", xp: 10 }];
+  items.push(...dutyItems(duties, logs, addDays(today, -40), addDays(today, 60)));
   const t = (min: number) => new Date(Date.now() - min * 60000).toISOString();
   const supply: ListItem[] = [
     { id: "1", name: "Milk", checked: false, checked_at: null, created_at: t(2), created_by: "a" },
@@ -62,15 +77,19 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
     );
 
   return (
-    <MemberProvider member={crew[0]}>
+    <MemberProvider member={view === "kid" ? crew[2] : crew[0]}>
       <div className={shell.main}>
-        {view === "plan" ? (
+        {view === "duties" ? (
+          <SectionPage href="/duties">
+            <DutyRoster initial={{ ok: true, duties, logs }} crew={crewMap} live={false} />
+          </SectionPage>
+        ) : view === "plan" ? (
           <SectionPage href="/plan">
             <FlightPlan initial={initial} crew={crewMap} live={false} />
           </SectionPage>
         ) : (
           <SectionPage href="/log">
-            <LogDeck initial={initial} crew={crewMap} supply={supply} live={false} />
+            <LogDeck initial={initial} crew={crewMap} supply={supply} xp={view === "kid" ? 420 : 0} live={false} />
           </SectionPage>
         )}
       </div>

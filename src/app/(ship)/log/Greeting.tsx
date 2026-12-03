@@ -11,7 +11,7 @@ function partOfDay(h: number) {
   return "Evening";
 }
 
-export function Greeting({ onDeck }: { onDeck: number | null }) {
+export function Greeting({ onDeck, xp = 0 }: { onDeck: number | null; xp?: number }) {
   const me = useMember();
   // Render the clock on the client so it uses the device's time zone.
   const [now, setNow] = useState<Date | null>(null);
@@ -22,6 +22,9 @@ export function Greeting({ onDeck }: { onDeck: number | null }) {
     .replace(",", " ·")
     .toUpperCase();
   const who = me.is_captain ? "Captain" : me.name;
+  // Placeholder curve from the spec: a level every 300 XP.
+  const level = Math.floor(xp / 300) + 1;
+  const into = xp % 300;
 
   return (
     <div className={styles.banner}>
@@ -39,11 +42,11 @@ export function Greeting({ onDeck }: { onDeck: number | null }) {
       </div>
       <div className={styles.level}>
         <div className={styles.levelRow}>
-          <span className="t-label">Level 1</span>
-          <span className="t-label">0 / 300 XP</span>
+          <span className="t-label">Level {level}</span>
+          <span className="t-label">{into} / 300 XP</span>
         </div>
-        <div className={styles.bar} role="progressbar" aria-valuenow={0} aria-valuemin={0} aria-valuemax={300} aria-label="XP to next level">
-          <span style={{ width: "0%" }} />
+        <div className={styles.bar} role="progressbar" aria-valuenow={into} aria-valuemin={0} aria-valuemax={300} aria-label="XP to next level">
+          <span style={{ width: `${(into / 300) * 100}%` }} />
         </div>
       </div>
       <QuickAddField />

@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { addSupplyItem } from "@/app/actions/supply";
+import { addDuty } from "@/app/actions/duties";
+import { useMember } from "./MemberContext";
 import styles from "./shell.module.css";
 
 const TARGETS = [
   { id: "supply", label: "Supply Run", ready: true },
+  { id: "todo", label: "My to-do", ready: true },
   { id: "alert", label: "Ship's Alert", ready: false },
   { id: "note", label: "Note", ready: false },
 ] as const;
@@ -14,6 +17,7 @@ type Target = (typeof TARGETS)[number]["id"];
 
 /** Floating quick add: one tap from anywhere, then type and press Enter. */
 export function QuickAdd() {
+  const me = useMember();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<Target>("supply");
   const [text, setText] = useState("");
@@ -33,6 +37,17 @@ export function QuickAdd() {
     const v = text.trim();
     if (!v || busy) return;
     setBusy(true);
+    if (target === "todo") {
+      // A quick to-do is yours, with no date; set a date or owner later in Duty Roster.
+      const res = await addDuty({ kind: "todo", title: v, assigneeId: me.id });
+      setBusy(false);
+      if (res.ok) {
+        setText("");
+        setStatus(`${res.duty.title} added to your duties.`);
+      } else setStatus(res.error);
+      input.current?.focus();
+      return;
+    }
     const res = await addSupplyItem(v);
     setBusy(false);
     if (res.ok) {
@@ -96,7 +111,8 @@ export function QuickAdd() {
                 className="input"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Milk, eggs, coffee…"
+                placeholder={target === "todo" ? "Call the dentist…" : "Milk, eggs, coffee…"}
+                aria-label={target === "todo" ? "New to-do" : "Add to Supply Run"}
                 autoComplete="off"
                 enterKeyHint="done"
                 maxLength={120}

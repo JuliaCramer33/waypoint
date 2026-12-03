@@ -1,0 +1,227 @@
+.wrap {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.toolbar :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.seg button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+.seg button[aria-pressed="true"],
+.seg button[aria-checked="true"] {
+  background: var(--hull-200);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+  background: var(--hull-100);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 4px 0 0 var(--stripe, var(--ship-text));
+}
+.check {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.checkSpacer {
+  width: 44px;
+}
+.box {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.done .box {
+  background: var(--hull-200);
+}
+.text {
+  display: grid;
+  min-width: 0;
+}
+.title {
+  overflow-wrap: anywhere;
+}
+.done .title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.sub {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.overdue {
+  color: var(--alert);
+  font-family: var(--font-mono), var(--font-mono-stack);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: var(--space-1);
+}
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.iconBtn:hover {
+  background: var(--hull-200);
+  color: var(--ink);
+}
+
+.more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.more[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.formHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.notes {
+  padding: var(--space-2) var(--space-4);
+  resize: vertical;
+}
+.quick,
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.days {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.days legend {
+  margin-bottom: var(--space-2);
+}
+.chip {
+  min-height: 44px;
+  min-width: 52px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--hull-200);
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  color: var(--ink);
+  font-weight: 600;
+}
+.formFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.error {
+  margin: 0;
+  color: var(--alert);
+  font-size: var(--type-small-size);
+}
+
+.empty {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--hull-100);
+}
+.emptyDots {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+}
+.emptyInner {
+  position: relative;
+  background: var(--hull-100);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: grid;
+  gap: var(--space-1);
+  max-width: 420px;
+}

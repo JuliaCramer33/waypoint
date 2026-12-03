@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadAgenda } from "@/app/actions/agenda";
 import type { AgendaItem } from "./agenda";
+import { addDays, todayYmd } from "./dates";
 import type { Ymd } from "./dates";
 import { useLiveTable } from "./useLiveTable";
 
@@ -52,11 +53,22 @@ export function useAgenda(
   const refetch = useCallback(() => fetchRange(rangeRef.current), [fetchRange]);
   useLiveTable("alerts", refetch, live);
   useLiveTable("dinner_plan", refetch, live);
+  useLiveTable("duties", refetch, live);
+  useLiveTable("duty_logs", refetch, live);
 
   /** Optimistic local change, e.g. ticking a reminder done. */
   const patch = useCallback((id: string, change: Partial<AgendaItem>) => {
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...change } : i)));
   }, []);
 
-  return { items, range, ensure, refetch, patch, error };
+  // A daily chore would flood the calendar, so its copies show for the coming week only.
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => setToday(todayYmd()), []);
+  const visible = useMemo(() => {
+    if (!today) return items.filter((i) => !i.repeat);
+    const end = addDays(today, 6);
+    return items.filter((i) => !i.repeat || (i.date! >= today && i.date! <= end));
+  }, [items, today]);
+
+  return { items: visible, range, ensure, refetch, patch, error };
 }

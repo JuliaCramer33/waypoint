@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Moon, Settings, X } from "lucide-react";
-import { byDay, itemDay, type AgendaItem, type CrewMap } from "@/lib/agenda";
+import { byDay, checkableBy, itemDay, type AgendaItem, type CrewMap } from "@/lib/agenda";
 import { addDays, days, fromYmd, timeLabel, todayYmd, type Ymd } from "@/lib/dates";
 import { useAgenda } from "@/lib/useAgenda";
-import { setAlertDone } from "@/app/actions/agenda";
+import { setItemDone } from "@/app/actions/agenda";
 import type { CrewMember } from "@/lib/crew";
 import type { ListItem, UsualItem } from "@/lib/supply";
 import { AgendaList } from "@/components/agenda/AgendaList";
@@ -82,7 +82,7 @@ export function Bridge({
 
   async function done(i: AgendaItem) {
     agenda.patch(i.id, { done: !i.done });
-    const res = await setAlertDone(i.id.slice("alert:".length), !i.done, "household");
+    const res = await setItemDone(i.id, !i.done, "household");
     if (!res.ok) agenda.patch(i.id, { done: i.done });
   }
 
@@ -144,7 +144,7 @@ export function Bridge({
                 <span>Today</span>
                 <span className={styles.colNum}>{fromYmd(today).getDate()}</span>
               </h2>
-              <AgendaList items={grouped.get(today) ?? []} crew={crewMap} onDone={done} emptyText="Nothing scheduled. Clear skies." />
+              <AgendaList items={grouped.get(today) ?? []} crew={crewMap} onDone={done} canCheck={checkableBy(null)} emptyText="Nothing scheduled. Clear skies." />
             </div>
           ) : (
             <div key="rest" className={styles.rest}>
@@ -176,7 +176,7 @@ export function Bridge({
         </section>
         <section className={styles.panel} aria-label="Household alerts">
           <h2 className="t-label">Ship&apos;s Alerts</h2>
-          <AgendaList items={alerts} crew={crewMap} onDone={done} compact emptyText="No household alerts today." />
+          <AgendaList items={alerts} crew={crewMap} onDone={done} canCheck={checkableBy(null)} compact emptyText="No household alerts today." />
         </section>
       </div>
 

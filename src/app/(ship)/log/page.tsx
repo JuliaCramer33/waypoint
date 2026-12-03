@@ -13,7 +13,7 @@ export default async function LogPage() {
   const session = (await currentSession())!;
   const db = supabaseAs(session.token);
   const { from, to } = serverWindow(-8, 14);
-  const [agenda, crew, supply] = await Promise.all([
+  const [agenda, crew, supply, xp] = await Promise.all([
     loadAgenda(from, to),
     db.from("crew_members").select("id, name, crew_color").order("created_at"),
     db
@@ -22,13 +22,16 @@ export default async function LogPage() {
       .eq("list", "supply")
       .eq("checked", false)
       .order("created_at", { ascending: false }),
+    db.from("duty_logs").select("xp").eq("member_id", session.memberId),
   ]);
+  const totalXp = (xp.data ?? []).reduce((sum, r) => sum + (r.xp ?? 0), 0);
   return (
     <SectionPage href="/log">
       <LogDeck
         initial={{ from, to, items: agenda.items }}
         crew={toCrewMap(crew.data)}
         supply={(supply.data ?? []) as ListItem[]}
+        xp={totalXp}
       />
     </SectionPage>
   );
