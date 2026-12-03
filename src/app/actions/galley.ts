@@ -47,7 +47,7 @@ export async function loadGalley(from: string, to: string): Promise<GalleyData> 
     const [meals, dinners, votes, events] = await Promise.all([
       db.from("recipes").select(MEAL_COLUMNS).order("name"),
       db.from("dinner_plan").select(DINNER_COLUMNS).gte("date", from).lte("date", to),
-      db.from("meal_votes").select("recipe_id, member_id, vote"),
+      db.from("meal_votes").select("recipe_id, member_id, vote, note"),
       db.from("calendar_cache").select("starts_at, all_day").gte("starts_at", lo).lt("starts_at", hi),
     ]);
     return {
@@ -185,17 +185,34 @@ export async function clearDinner(date: string): Promise<{ ok: boolean }> {
   }
 }
 
-/** Thumbs up (1), down (-1) or take it back (0). Anyone in the crew. */
-export async function voteMeal(recipeId: string, vote: 1 | -1 | 0): Promise<{ ok: boolean }> {
+/**
+ * Set someone's pick for a meal: 1 eats it, 0 their own version (with a note),
+ * -1 won't eat it, null clears it. Grown-ups can set picks for a kid.
+ */
+export async function voteMeal(
+  recipeId: string,
+  vote: 1 | 0 | -1 | null,
+  memberId?: string,
+  note?: string
+): Promise<{ ok: boolean }> {
   try {
     const s = await requireSession();
+    const who = memberId ?? s.memberId;
+    if (who !== s.memberId && s.memberRole !== "adult") return { ok: false };
     const db = supabaseAs(s.token);
     const { error } =
-      vote === 0
-        ? await db.from("meal_votes").delete().eq("recipe_id", recipeId).eq("member_id", s.memberId)
-        : await db
-            .from("meal_votes")
-            .upsert({ household_id: s.householdId, recipe_id: recipeId, member_id: s.memberId, vote }, { onConflict: "recipe_id,member_id" });
+      vote === null
+        ? await db.from("meal_votes").delete().eq("recipe_id", recipeId).eq("member_id", who)
+        : await db.from("meal_votes").upsert(
+            {
+              household_id: s.householdId,
+              recipe_id: recipeId,
+              member_id: who,
+              vote: vote === 1 || vote === -1 ? vote : 0,
+              note: vote === 0 ? String(note ?? "").trim().slice(0, 80) || null : null,
+            },
+            { onConflict: "recipe_id,member_id" }
+          );
     revalidatePath("/galley");
     return { ok: !error };
   } catch {

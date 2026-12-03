@@ -87,6 +87,7 @@ export function GalleyDeck({
     initial.ok ? null : "Couldn't load everything. Showing what arrived.",
   );
   const [busy, setBusy] = useState(false);
+  const [picksFor, setPicksFor] = useState<string | null>(null);
 
   useEffect(() => {
     const t = todayYmd();
@@ -230,19 +231,25 @@ export function GalleyDeck({
     setBusy(false);
   }
 
-  async function vote(meal: Meal, v: 1 | -1) {
-    const mine = votes.find(
-      (x) => x.recipe_id === meal.id && x.member_id === me.id,
-    )?.vote;
-    const next = mine === v ? 0 : v;
+  const pickOf = (mealId: string, memberId: string) =>
+    votes.find((x) => x.recipe_id === mealId && x.member_id === memberId);
+
+  async function setPick(meal: Meal, memberId: string, v: 1 | 0 | -1 | null, note?: string) {
+    const before = votes;
     setVotes((cur) => [
-      ...cur.filter((x) => !(x.recipe_id === meal.id && x.member_id === me.id)),
-      ...(next
-        ? [{ recipe_id: meal.id, member_id: me.id, vote: next } as Vote]
-        : []),
+      ...cur.filter((x) => !(x.recipe_id === meal.id && x.member_id === memberId)),
+      ...(v === null ? [] : [{ recipe_id: meal.id, member_id: memberId, vote: v, note: v === 0 ? (note ?? null) : null } as Vote]),
     ]);
-    const r = await voteMeal(meal.id, next);
-    if (!r.ok) setStatus("Couldn't save your vote.");
+    const r = await voteMeal(meal.id, v, memberId, note);
+    if (!r.ok) {
+      setVotes(before);
+      setStatus("Couldn't save that pick.");
+    }
+  }
+
+  async function vote(meal: Meal, v: 1 | -1) {
+    const mine = pickOf(meal.id, me.id)?.vote;
+    setPick(meal, me.id, mine === v ? null : v);
   }
 
   // ——— Pieces ———
@@ -277,16 +284,79 @@ export function GalleyDeck({
 
   function kidTags(meal: Meal) {
     return kids.map((k) => {
-      const v = votes.find(
-        (x) => x.recipe_id === meal.id && x.member_id === k.id,
-      )?.vote;
-      if (!v) return null;
+      const p = pickOf(meal.id, k.id);
+      if (!p) return null;
       return (
-        <span key={k.id} className={styles.tag} data-vote={v}>
-          {v === 1 ? `${k.name} will eat it` : `${k.name}: no thanks`}
+        <span key={k.id} className={styles.tag} data-vote={p.vote}>
+          {p.vote === 1 ? `${k.name} eats it` : p.vote === -1 ? `${k.name} won't eat it` : `${k.name}: ${p.note || "her own version"}`}
         </span>
       );
     });
+  }
+
+  /** Quick pass: one kid's pick for every meal, three taps per row. */
+  function picksList(kid: CrewMember) {
+    return (
+      <div className={styles.sheet}>
+        <div className={styles.cardHead}>
+          <div>
+            <h3 className="t-heading">{kid.name}&apos;s picks</h3>
+            <p className={styles.sub}>
+              &quot;Won&apos;t eat it&quot; keeps a meal out of Plan my week. &quot;Own version&quot; still plans it and shows your note to the cook.
+            </p>
+          </div>
+          <button type="button" className={styles.iconBtn} onClick={() => setPicksFor(null)} aria-label="Done">
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        <ul className={styles.picks}>
+          {meals.map((m) => {
+            const p = pickOf(m.id, kid.id);
+            return (
+              <li key={m.id} className={styles.pick}>
+                <span className={styles.mealName}>{m.name}</span>
+                <div className={styles.seg} role="radiogroup" aria-label={`${kid.name} and ${m.name}`}>
+                  {([
+                    [1, "Eats it"],
+                    [0, "Own version"],
+                    [-1, "Won't eat"],
+                  ] as [1 | 0 | -1, string][]).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={p?.vote === v}
+                      data-v={v}
+                      onClick={() => setPick(m, kid.id, p?.vote === v ? null : v, p?.note ?? "")}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {p?.vote === 0 && (
+                  <input
+                    className="input"
+                    aria-label={`What ${kid.name} gets instead of ${m.name}`}
+                    placeholder="e.g. plain cheese, or make her a taco"
+                    maxLength={80}
+                    defaultValue={p.note ?? ""}
+                    onBlur={(e) => {
+                      if ((e.target.value || "") !== (p.note ?? "")) setPick(m, kid.id, 0, e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                    }}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <button type="button" className="btn btn-primary" onClick={() => setPicksFor(null)}>
+          Done
+        </button>
+      </div>
+    );
   }
 
   function dayRow(d: Ymd) {
@@ -331,6 +401,7 @@ export function GalleyDeck({
                 <span className={styles.tag}>Got energy</span>
               )}
               {title && cook && <span>{cook} cooking</span>}
+              {meal && kidTags(meal).filter((t, i) => t && pickOf(meal.id, kids[i].id)?.vote !== 1)}
               {meal?.thaw && (
                 <span className={styles.thaw}>
                   <Snowflake size={13} aria-hidden /> Thaw {meal.thaw} the night
@@ -581,6 +652,11 @@ export function GalleyDeck({
       <section className={styles.group} aria-label="Meal bank">
         <div className={styles.groupHead}>
           <h2 className="t-label">Meal bank</h2>
+          {adult && meals.length > 0 && kids.map((k) => (
+            <button key={k.id} type="button" className="btn" onClick={() => setPicksFor(picksFor === k.id ? null : k.id)} aria-expanded={picksFor === k.id}>
+              Set {k.name}&apos;s picks
+            </button>
+          ))}
           {adult && (
             <button
               type="button"
@@ -601,6 +677,7 @@ export function GalleyDeck({
             </button>
           )}
         </div>
+        {picksFor && kids.find((k) => k.id === picksFor) && picksList(kids.find((k) => k.id === picksFor)!)}
         {editing && (
           <MealEditor
             key={editing.id ?? "new"}

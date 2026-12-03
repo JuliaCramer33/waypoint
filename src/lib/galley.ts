@@ -37,7 +37,8 @@ export type Dinner = {
 };
 export const DINNER_COLUMNS = "id, date, recipe_id, free_text, cook_id, mood";
 
-export type Vote = { recipe_id: string; member_id: string; vote: 1 | -1 };
+/** 1 = eats it, 0 = her own version (see note), -1 = won't eat it. */
+export type Vote = { recipe_id: string; member_id: string; vote: 1 | 0 | -1; note?: string | null };
 
 // ——— Stores and sections ———
 
@@ -124,8 +125,10 @@ export function planWeek({
 }): { date: Ymd; recipeId: string }[] {
   let r = seed % 2147483647 || 1;
   const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const kidScore = (id: string) =>
-    votes.filter((v) => v.recipe_id === id && kids.includes(v.member_id)).reduce((n, v) => n + v.vote, 0);
+  const kidVotes = (id: string) => votes.filter((v) => v.recipe_id === id && kids.includes(v.member_id));
+  // Any kid's "won't eat it" keeps a meal out; "her own version" counts as a mild yes.
+  const vetoed = (id: string) => kidVotes(id).some((v) => v.vote === -1);
+  const kidScore = (id: string) => kidVotes(id).reduce((n, v) => n + (v.vote === 1 ? 1 : 0.3), 0);
   const used = new Set(dinners.filter((d) => days.includes(d.date) && d.recipe_id).map((d) => d.recipe_id!));
   const out: { date: Ymd; recipeId: string }[] = [];
   for (const d of days) {
@@ -133,7 +136,7 @@ export function planWeek({
     if (existing && (existing.recipe_id || existing.free_text)) continue;
     const efforts = effortsFor(d, existing?.mood ?? null, busyDays.has(d), light);
     const pick = meals
-      .filter((m) => efforts.includes(m.effort) && !used.has(m.id) && kidScore(m.id) >= 0)
+      .filter((m) => efforts.includes(m.effort) && !used.has(m.id) && !vetoed(m.id))
       .map((m) => ({
         m,
         score: (efforts.length - efforts.indexOf(m.effort)) * 0.6 + kidScore(m.id) * 1.5 - (recent.includes(m.id) ? 2 : 0) + rand() * 2.5,

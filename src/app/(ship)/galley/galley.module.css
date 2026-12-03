@@ -413,3 +413,47 @@
   justify-items: center;
   max-width: 440px;
 }
+
+/* Kid picks */
+.groupHead {
+  flex-wrap: wrap;
+}
+.groupHead h2 {
+  margin-right: auto;
+}
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.pick {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.pick .seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pick .seg button {
+  padding: 0 var(--space-1);
+  font-size: 14px;
+}
+.pick .seg button[data-v="1"][aria-checked="true"] {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+.pick .seg button[data-v="-1"][aria-checked="true"] {
+  background: color-mix(in srgb, var(--alert) 30%, var(--hull-200));
+}
+@media (min-width: 640px) {
+  .pick {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: center;
+  }
+  .pick .input {
+    grid-column: 1 / -1;
+  }
+}

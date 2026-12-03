@@ -79,7 +79,7 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
       { id: "g3", date: addDays(today, 2), recipe_id: null, free_text: "Takeout", cook_id: "b", mood: null },
     ],
     votes: [
-      { recipe_id: "m4", member_id: "c", vote: 1 as const },
+      { recipe_id: "m4", member_id: "c", vote: 0 as const, note: "make her a taco" },
       { recipe_id: "m14", member_id: "c", vote: -1 as const },
       { recipe_id: "m1", member_id: "c", vote: 1 as const },
     ],
