@@ -198,8 +198,16 @@ export function LogDeck({
         <section className={panel.panel} aria-label="Today's sim">
           <div className={panel.panelHead}>
             <h2 className="t-label">Today&apos;s sim</h2>
+            <Link href="/sims">{sim && !sim.done && sim.title !== "Rest day" ? "Start" : "Training Sims"}</Link>
           </div>
-          {sim ? <p className={panel.big}>{sim.title}</p> : <p className={panel.muted}>Training Sims opens in phase 5.</p>}
+          {sim ? (
+            <div className={panel.body}>
+              <p className={panel.big}>{sim.title}</p>
+              <p className={panel.muted}>{sim.done ? "Done. Nice flying." : sim.title === "Rest day" ? "Recovery counts too." : "Ready when you are."}</p>
+            </div>
+          ) : (
+            <p className={panel.muted}>Nothing planned today.</p>
+          )}
         </section>
       </div>
     </>

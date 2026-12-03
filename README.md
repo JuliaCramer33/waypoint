@@ -40,7 +40,7 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 2. Supply Run + quick add ✅
 3. Captain's Log, Command Deck, Counter display (Bridge) and the Flight Plan views ✅
 4. Duty Roster: to-dos, chores (with XP), homework ✅
-5. Training Sims
+5. Training Sims ✅
 6. Galley (check in with the owner before starting)
 7. Rations (check in with the owner before starting)
 8. Ship's Alerts + push
@@ -49,4 +49,4 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 
 Later, parked: Comms (a talk-or-type assistant).
 
-Dev previews with sample data (not in production): `/dev/supply`, `/dev/deck?view=log|kid|plan|duties|bridge`.
+Dev previews with sample data (not in production): `/dev/supply`, `/dev/deck?view=log|kid|plan|duties|sims|sims-empty|bridge`.

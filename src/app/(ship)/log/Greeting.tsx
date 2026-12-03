@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMember } from "@/components/shell/MemberContext";
 import { QuickAddField } from "@/components/QuickAddField";
+import { levelOf } from "@/lib/levels";
 import styles from "./log.module.css";
 
 function partOfDay(h: number) {
@@ -22,9 +23,7 @@ export function Greeting({ onDeck, xp = 0 }: { onDeck: number | null; xp?: numbe
     .replace(",", " ·")
     .toUpperCase();
   const who = me.is_captain ? "Captain" : me.name;
-  // Placeholder curve from the spec: a level every 300 XP.
-  const level = Math.floor(xp / 300) + 1;
-  const into = xp % 300;
+  const { level, into } = levelOf(xp);
 
   return (
     <div className={styles.banner}>

@@ -99,6 +99,19 @@ textarea {
   font-weight: 600;
   cursor: pointer;
 }
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+.btn-ghost:hover {
+  background: var(--hull-200);
+  color: var(--ink);
+}
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);

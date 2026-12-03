@@ -6,6 +6,7 @@ import { toCrewMap } from "@/lib/crewMap";
 import { serverWindow } from "@/lib/serverWindow";
 import type { ListItem } from "@/lib/supply";
 import { loadOpenDuties } from "@/app/actions/duties";
+import { totalXp } from "@/lib/xp";
 import { LogDeck } from "./LogDeck";
 
 export const dynamic = "force-dynamic";
@@ -23,17 +24,16 @@ export default async function LogPage() {
       .eq("list", "supply")
       .eq("checked", false)
       .order("created_at", { ascending: false }),
-    db.from("duty_logs").select("xp").eq("member_id", session.memberId),
+    totalXp(db, session.memberId),
     loadOpenDuties(),
   ]);
-  const totalXp = (xp.data ?? []).reduce((sum, r) => sum + (r.xp ?? 0), 0);
   return (
     <SectionPage href="/log">
       <LogDeck
         initial={{ from, to, items: agenda.items }}
         crew={toCrewMap(crew.data)}
         supply={(supply.data ?? []) as ListItem[]}
-        xp={totalXp}
+        xp={xp}
         openDuties={open.duties}
       />
     </SectionPage>

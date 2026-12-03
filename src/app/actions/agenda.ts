@@ -27,17 +27,21 @@ export async function loadAgenda(
     const lo = new Date(Date.parse(from) - DAY).toISOString();
     const hi = new Date(Date.parse(to) + 2 * DAY).toISOString();
 
-    const [events, dinners, alerts, sims, duties, logs] = await Promise.all([
+    const [events, dinners, alerts, sims, duties, logs, simLogs] = await Promise.all([
       db.from("calendar_cache").select("id, title, starts_at, all_day, member_id").gte("starts_at", lo).lt("starts_at", hi),
       db.from("dinner_plan").select("id, date, free_text, cook_id, recipes(name)").gte("date", from).lte("date", to),
       db.from("alerts").select("id, title, due_at, owner_id, done_at").not("due_at", "is", null).gte("due_at", lo).lt("due_at", hi),
       a.memberId
-        ? db.from("sim_schedule").select("id, date, is_rest, member_id, sims(name, minutes)").gte("date", from).lte("date", to)
+        ? db.from("sim_schedule").select("id, date, is_rest, member_id, sim_id, sims(name, minutes)").gte("date", from).lte("date", to)
         : Promise.resolve({ data: [], error: null }),
       // Dated to-dos and homework in range, plus anything still open from before it; all chores.
       db.from("duties").select(DUTY_COLUMNS).or(`kind.eq.chore,and(due_on.lte.${to},or(due_on.gte.${from},done_at.is.null))`),
       db.from("duty_logs").select("duty_id, on_date, member_id, xp").gte("on_date", from).lte("on_date", to),
+      a.memberId
+        ? db.from("sim_logs").select("sim_id, on_date").eq("member_id", a.memberId).gte("on_date", from).lte("on_date", to)
+        : Promise.resolve({ data: [], error: null }),
     ]);
+    const simDone = new Set((simLogs.data ?? []).map((l) => `${l.sim_id}|${l.on_date}`));
 
     const items: AgendaItem[] = [];
     for (const e of events.data ?? [])
@@ -71,10 +75,11 @@ export async function loadAgenda(
         date: s.date,
         allDay: true,
         ownerId: s.member_id,
+        ...(s.sim_id && simDone.has(`${s.sim_id}|${s.date}`) ? { done: true } : {}),
       });
     }
     items.push(...dutyItems((duties.data ?? []) as Duty[], (logs.data ?? []) as DutyLog[], from, to));
-    const ok = !events.error && !dinners.error && !alerts.error && !sims.error && !duties.error && !logs.error;
+    const ok = !events.error && !dinners.error && !alerts.error && !sims.error && !duties.error && !logs.error && !simLogs.error;
     return { ok, items };
   } catch {
     return { ok: false, items: [] };

@@ -11,6 +11,8 @@ import { Bridge } from "@/app/bridge/Bridge";
 import shell from "@/components/shell/shell.module.css";
 import { dutyItems, type Duty, type DutyLog } from "@/lib/duties";
 import { DutyRoster } from "@/app/(ship)/duties/DutyRoster";
+import { SimDeck } from "@/app/(ship)/sims/SimDeck";
+import { STARTER_SIMS, type Sim } from "@/lib/sims";
 
 // Development-only preview of the calendar, home and counter screens with sample data.
 export default async function DevDeck({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
@@ -62,6 +64,25 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
     { id: "3", name: "Coffee", checked: false, checked_at: null, created_at: t(90), created_by: "b" },
   ];
   const initial = { from: addDays(today, -40), to: addDays(today, 60), items };
+  const bank: Sim[] = structuredClone(STARTER_SIMS).map((x, i) => ({ ...x, id: `s${i}`, created_by: "a" }));
+  bank[0].moves[0].video = "https://example.com/video";
+  const simData = {
+    ok: true,
+    sims: bank,
+    plan: [
+      { date: addDays(today, -3), sim_id: "s0", is_rest: false },
+      { date: addDays(today, -2), sim_id: "s2", is_rest: false },
+      { date: addDays(today, -1), sim_id: null, is_rest: true },
+      { date: today, sim_id: "s1", is_rest: false },
+      { date: addDays(today, 1), sim_id: "s4", is_rest: false },
+      { date: addDays(today, 3), sim_id: "s3", is_rest: false },
+    ],
+    logs: [
+      { sim_id: "s0", on_date: addDays(today, -3), xp_awarded: 40 },
+      { sim_id: "s5", on_date: addDays(today, -4), xp_awarded: 20 },
+      { sim_id: "s6", on_date: addDays(today, -5), xp_awarded: 20 },
+    ],
+  };
 
   if (view === "bridge")
     return (
@@ -79,7 +100,11 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
   return (
     <MemberProvider member={view === "kid" ? crew[2] : crew[0]}>
       <div className={shell.main}>
-        {view === "duties" ? (
+        {view === "sims" || view === "sims-empty" ? (
+          <SectionPage href="/sims">
+            <SimDeck initial={view === "sims" ? simData : { ok: true, sims: [], plan: [], logs: [] }} xp={view === "sims" ? 515 : 0} />
+          </SectionPage>
+        ) : view === "duties" ? (
           <SectionPage href="/duties">
             <DutyRoster initial={{ ok: true, duties, logs }} crew={crewMap} live={false} />
           </SectionPage>
