@@ -49,4 +49,4 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 
 Later, parked: Comms (a talk-or-type assistant).
 
-Dev previews with sample data (not in production): `/dev/supply`, `/dev/deck?view=log|kid|plan|duties|sims|sims-empty|bridge`.
+Dev previews with sample data (not in production): `/dev/supply`, `/dev/deck?view=log|kid|plan|duties|sims|sims-empty|galley|galley-kid|galley-empty|bridge`.

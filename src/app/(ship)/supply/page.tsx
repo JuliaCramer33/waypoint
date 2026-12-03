@@ -15,7 +15,7 @@ export default async function SupplyPage() {
   const [items, usual, crew] = await Promise.all([
     db
       .from("list_items")
-      .select("id, name, checked, checked_at, created_at, created_by")
+      .select("id, name, checked, checked_at, created_at, created_by, store, section, note")
       .eq("list", "supply")
       .order("created_at", { ascending: false }),
     db.from("usual_items").select("name, times_added").order("times_added", { ascending: false }).limit(40),

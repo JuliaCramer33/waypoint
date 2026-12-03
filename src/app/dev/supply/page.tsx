@@ -9,7 +9,10 @@ export default function DevSupplyPreview() {
   const items: ListItem[] = [
     { id: "1", name: "Milk", checked: false, checked_at: null, created_at: t(2), created_by: "a" },
     { id: "2", name: "Goldfish crackers", checked: false, checked_at: null, created_at: t(30), created_by: "b" },
-    { id: "3", name: "Chicken thighs", checked: false, checked_at: null, created_at: t(90), created_by: "a" },
+    { id: "3", name: "Chicken thighs", checked: false, checked_at: null, created_at: t(90), created_by: "a", store: "costco", note: "for Baked chicken and rice" },
+    { id: "6", name: "Frozen orange chicken", checked: false, checked_at: null, created_at: t(95), created_by: "a", store: "tj" },
+    { id: "7", name: "Tortillas", checked: false, checked_at: null, created_at: t(96), created_by: "a", store: "tj", note: "for Tacos, Quesadillas" },
+    { id: "8", name: "Paper towels", checked: false, checked_at: null, created_at: t(97), created_by: "b", store: "walmart" },
     { id: "4", name: "Coffee", checked: true, checked_at: t(5), created_at: t(300), created_by: "c" },
     { id: "5", name: "Bananas", checked: true, checked_at: t(10), created_at: t(400), created_by: "b" },
   ];

@@ -5,6 +5,9 @@ export type ListItem = {
   checked_at: string | null;
   created_at: string;
   created_by: string | null;
+  store?: string | null;
+  section?: string | null;
+  note?: string | null;
 };
 
 export type UsualItem = { name: string; times_added: number };

@@ -134,3 +134,113 @@
   display: grid;
   gap: var(--space-1);
 }
+
+/* Stores */
+.storeBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.stores {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.storeChip {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--hull-100);
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.storeChip[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+  font-weight: 600;
+}
+.print {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-2);
+}
+.item > .row {
+  flex: 1;
+  min-width: 0;
+}
+.nameWrap {
+  display: grid;
+  min-width: 0;
+}
+.note {
+  font-size: 12px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.storeSelect {
+  flex: none;
+  max-width: 120px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--hull-200);
+  color: var(--ink-muted);
+  font-size: 14px;
+  padding: 0 var(--space-1);
+}
+.notHere {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.notHere:hover {
+  background: var(--hull-200);
+  color: var(--ink);
+}
+.section {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  background: var(--hull-200);
+  border-bottom: 1px solid var(--line);
+}
+.elsewhere {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--type-small-size);
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+}
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

@@ -184,6 +184,7 @@ export function LogDeck({
         <section className={panel.panel} aria-label="Tonight's dinner">
           <div className={panel.panelHead}>
             <h2 className="t-label">Tonight&apos;s dinner</h2>
+            <Link href="/galley">Galley</Link>
           </div>
           {dinner ? (
             <div className={panel.body}>
@@ -191,7 +192,7 @@ export function LogDeck({
               <p className={panel.muted}>{dinner.ownerId ? `${crew[dinner.ownerId]?.name ?? "Crew"} is cooking` : "Cook not set"}</p>
             </div>
           ) : (
-            <p className={panel.muted}>Nothing planned yet. The Galley opens in phase 6.</p>
+            <p className={panel.muted}>Nothing planned yet.</p>
           )}
         </section>
 
