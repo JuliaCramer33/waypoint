@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useMember } from "@/components/shell/MemberContext";
 import { QuickAddField } from "@/components/QuickAddField";
 import Link from "next/link";
-import { Lock, Users } from "lucide-react";
+import { BellRing, Lock, Users } from "lucide-react";
 import { lock } from "@/app/actions/airlock";
 import { levelOf } from "@/lib/levels";
 import styles from "./log.module.css";
@@ -32,11 +32,14 @@ export function Greeting({ onDeck, xp = 0 }: { onDeck: number | null; xp?: numbe
     <div className={styles.banner}>
       <div className={`dot-grid ${styles.dots}`} aria-hidden />
       <form action={lock} className={styles.tools}>
+        <Link href="/alerts" className={styles.tool}>
+          <BellRing size={18} strokeWidth={1.5} aria-hidden /> Alerts
+        </Link>
         <Link href="/crew" className={styles.tool}>
           <Users size={18} strokeWidth={1.5} aria-hidden /> Crew
         </Link>
         <button className={styles.tool}>
-          <Lock size={18} strokeWidth={1.5} aria-hidden /> Switch profile
+          <Lock size={18} strokeWidth={1.5} aria-hidden /> Switch
         </button>
       </form>
       <div className={styles.copy}>

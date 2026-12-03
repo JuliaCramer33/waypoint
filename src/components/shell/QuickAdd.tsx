@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { addSupplyItem } from "@/app/actions/supply";
 import { addDuty } from "@/app/actions/duties";
+import { addAlert } from "@/app/actions/alerts";
 import { useMember } from "./MemberContext";
 import styles from "./shell.module.css";
 
 const TARGETS = [
   { id: "supply", label: "Supply Run", ready: true },
   { id: "todo", label: "My to-do", ready: true },
-  { id: "alert", label: "Ship's Alert", ready: false },
+  { id: "alert", label: "Ship's Alert", ready: true },
   { id: "note", label: "Note", ready: false },
 ] as const;
 type Target = (typeof TARGETS)[number]["id"];
@@ -37,6 +38,17 @@ export function QuickAdd() {
     const v = text.trim();
     if (!v || busy) return;
     setBusy(true);
+    if (target === "alert") {
+      // A quick reminder has no time yet; set one on Ship's Alerts to get a buzz.
+      const res = await addAlert({ title: v, dueAt: null, forHousehold: false, repeat: "none", push: false, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      setBusy(false);
+      if (res.ok) {
+        setText("");
+        setStatus(`${res.alert.title} added to Ship's Alerts. Open it to set a time.`);
+      } else setStatus(res.error);
+      input.current?.focus();
+      return;
+    }
     if (target === "todo") {
       // A quick to-do is yours, with no date; set a date or owner later in Duty Roster.
       const res = await addDuty({ kind: "todo", title: v, assigneeId: me.id });

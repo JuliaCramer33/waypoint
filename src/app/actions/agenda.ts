@@ -1,5 +1,7 @@
 "use server";
 
+import { finishAlert } from "@/lib/alertsServer";
+
 import { revalidatePath } from "next/cache";
 import { requireActor, signSupabaseToken } from "@/lib/session";
 import { supabaseAs } from "@/lib/supabase";
@@ -101,8 +103,9 @@ export async function setItemDone(
     const db = supabaseAs(a.token);
     const [kind, id, day] = itemId.split(":");
     if (kind === "alert") {
-      const { error } = await db.from("alerts").update({ done_at: done ? new Date().toISOString() : null }).eq("id", id);
-      return { ok: !error, xp: 0 };
+      const r = await finishAlert(db, id, done);
+      revalidatePath("/alerts");
+      return { ok: r.ok, xp: 0 };
     }
     if (kind === "duty") {
       if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, xp: 0 };

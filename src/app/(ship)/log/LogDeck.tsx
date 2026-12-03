@@ -177,6 +177,7 @@ export function LogDeck({
         <section className={panel.panel} aria-label="Ship's Alerts">
           <div className={panel.panelHead}>
             <h2 className="t-label">Ship&apos;s Alerts</h2>
+            <Link href="/alerts">All alerts</Link>
           </div>
           <AgendaList items={alerts} crew={crew} onDone={done} canCheck={checkableBy(me)} compact emptyText="No alerts today." />
         </section>

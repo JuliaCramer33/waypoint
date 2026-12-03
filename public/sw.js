@@ -3,8 +3,8 @@
 // Pages are network-first (fresh data wins), static assets cache-first.
 // Only shared sections are kept for offline reading; personal screens
 // (Captain's Log, Flight Plan, Sims, Rations, the Bridge) are never written to the cache.
-// Push handlers arrive in phase 7.
-const CACHE = "waypoint-v2";
+// Push: shows Ship's Alerts and duty reminders; tapping one opens the right screen.
+const CACHE = "waypoint-v3";
 const SHELL = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 // Flight Plan is not cached: it carries the viewer's own sims and private reminders.
 const OFFLINE_PAGES = ["/supply", "/galley"];
@@ -55,4 +55,38 @@ self.addEventListener("fetch", (e) => {
         .catch(() => caches.match(req).then((hit) => hit || Response.error()))
     );
   }
+});
+
+self.addEventListener("push", (e) => {
+  let msg = { title: "Waypoint", body: "", url: "/log" };
+  try {
+    msg = { ...msg, ...(e.data ? e.data.json() : {}) };
+  } catch {
+    if (e.data) msg.body = e.data.text();
+  }
+  e.waitUntil(
+    self.registration.showNotification(msg.title, {
+      body: msg.body || undefined,
+      tag: msg.tag,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      data: { url: msg.url || "/log" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/log", self.location.origin).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if ("focus" in w) {
+          w.navigate(url);
+          return w.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });

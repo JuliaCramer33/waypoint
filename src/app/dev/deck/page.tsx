@@ -13,6 +13,8 @@ import { dutyItems, type Duty, type DutyLog } from "@/lib/duties";
 import { DutyRoster } from "@/app/(ship)/duties/DutyRoster";
 import { SimDeck } from "@/app/(ship)/sims/SimDeck";
 import { STARTER_SIMS, type Sim } from "@/lib/sims";
+import { AlertsBoard } from "@/app/(ship)/alerts/AlertsBoard";
+import { Notifications } from "@/app/(ship)/alerts/Notifications";
 import { CrewRoster } from "@/app/(ship)/crew/CrewRoster";
 import { GalleyDeck } from "@/app/(ship)/galley/GalleyDeck";
 import { STARTER_MEALS, type Meal } from "@/lib/galley";
@@ -119,7 +121,24 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
   return (
     <MemberProvider member={view === "kid" || view === "galley-kid" ? crew[2] : crew[0]}>
       <div className={shell.main}>
-        {view === "crew" ? (
+        {view === "alerts" ? (
+          <SectionPage href="/alerts">
+            <div style={{ display: "grid", gap: "var(--space-6)" }}>
+              <Notifications />
+              <AlertsBoard
+                live={false}
+                crew={crewMap}
+                initial={[
+                  { id: "x1", title: "Refill prescription", owner_id: "a", due_at: at(-1, 10), repeat_rule: null, push: true, done_at: null, dinner_id: null, created_by: "a" },
+                  { id: "x2", title: "Trash and recycling out", owner_id: null, due_at: at(0, 19), repeat_rule: "FREQ=WEEKLY;BYDAY=TH", push: true, done_at: null, dinner_id: null, created_by: "a" },
+                  { id: "x3", title: "Thaw the chicken for tomorrow's Crockpot salsa chicken (Mike is cooking)", owner_id: null, due_at: at(1, 19), repeat_rule: null, push: true, done_at: null, dinner_id: "g1", created_by: "a" },
+                  { id: "x4", title: "Call the dentist back", owner_id: "a", due_at: null, repeat_rule: null, push: false, done_at: null, dinner_id: null, created_by: "a" },
+                  { id: "x5", title: "Vitamins", owner_id: "a", due_at: at(2, 8), repeat_rule: "FREQ=DAILY", push: true, done_at: null, dinner_id: null, created_by: "a" },
+                ]}
+              />
+            </div>
+          </SectionPage>
+        ) : view === "crew" ? (
           <SectionPage href="/crew">
             <CrewRoster crew={crew} />
           </SectionPage>
