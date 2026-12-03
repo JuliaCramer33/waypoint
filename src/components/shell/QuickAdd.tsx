@@ -2,32 +2,58 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { addSupplyItem } from "@/app/actions/supply";
 import styles from "./shell.module.css";
 
 const TARGETS = [
-  { id: "supply", label: "Supply Run" },
-  { id: "alert", label: "Ship's Alert" },
-  { id: "note", label: "Note" },
+  { id: "supply", label: "Supply Run", ready: true },
+  { id: "alert", label: "Ship's Alert", ready: false },
+  { id: "note", label: "Note", ready: false },
 ] as const;
+type Target = (typeof TARGETS)[number]["id"];
 
-/** Floating quick-add. Phase 1 is the sheet itself; phase 2 wires it to Supply Run. */
+/** Floating quick add: one tap from anywhere, then type and press Enter. */
 export function QuickAdd() {
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<(typeof TARGETS)[number]["id"]>("supply");
+  const [target, setTarget] = useState<Target>("supply");
   const [text, setText] = useState("");
-  const [note, setNote] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) input.current?.focus();
+    if (!open) return;
+    input.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  async function submit() {
+    const v = text.trim();
+    if (!v || busy) return;
+    setBusy(true);
+    const res = await addSupplyItem(v);
+    setBusy(false);
+    if (res.ok) {
+      setText("");
+      setStatus(res.existed ? `${res.item.name} is already on the list.` : `${res.item.name} added to Supply Run.`);
+    } else {
+      setStatus(res.error);
+    }
+    input.current?.focus();
+  }
+
   return (
     <>
-      <button className={styles.fab} onClick={() => setOpen(true)} aria-label="Quick add">
+      <button
+        className={styles.fab}
+        onClick={() => {
+          setStatus(null);
+          setOpen(true);
+        }}
+        aria-label="Quick add"
+      >
         <Plus size={28} strokeWidth={1.5} />
       </button>
       {open && (
@@ -37,9 +63,7 @@ export function QuickAdd() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();
-              if (!text.trim()) return;
-              setNote("Quick add goes live with Supply Run in phase 2.");
-              setText("");
+              submit();
             }}
             role="dialog"
             aria-label="Quick add"
@@ -57,10 +81,12 @@ export function QuickAdd() {
                   type="button"
                   role="radio"
                   aria-checked={target === t.id}
+                  disabled={!t.ready}
                   className={styles.chip}
                   onClick={() => setTarget(t.id)}
                 >
                   {t.label}
+                  {!t.ready && <span className={styles.soon}>soon</span>}
                 </button>
               ))}
             </div>
@@ -70,12 +96,16 @@ export function QuickAdd() {
                 className="input"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={target === "supply" ? "Milk, eggs, coffee…" : "What should I remember?"}
+                placeholder="Milk, eggs, coffee…"
+                autoComplete="off"
                 enterKeyHint="done"
+                maxLength={120}
               />
-              <button className="btn btn-primary">Add</button>
+              <button className="btn btn-primary" disabled={!text.trim() || busy}>Add</button>
             </div>
-            {note && <p className="t-small" role="status">{note}</p>}
+            <p className="t-small" role="status" aria-live="polite" style={{ margin: 0, minHeight: 20 }}>
+              {status ?? " "}
+            </p>
           </form>
         </div>
       )}

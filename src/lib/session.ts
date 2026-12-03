@@ -78,6 +78,13 @@ export async function currentSession(): Promise<(Session & { token: string }) | 
   }
 }
 
+/** For server actions: the session or a thrown error the caller turns into a message. */
+export async function requireSession() {
+  const s = await currentSession();
+  if (!s) throw new Error("locked");
+  return s;
+}
+
 const baseCookie = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",

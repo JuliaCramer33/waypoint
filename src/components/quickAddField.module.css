@@ -1,0 +1,20 @@
+/* Desktop only: phones use the floating quick-add button. */
+.form {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .form {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 480px;
+    position: relative;
+  }
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+.form p {
+  margin: 0;
+}

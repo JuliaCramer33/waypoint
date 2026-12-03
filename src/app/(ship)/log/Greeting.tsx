@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMember } from "@/components/shell/MemberContext";
+import { QuickAddField } from "@/components/QuickAddField";
 import styles from "./log.module.css";
 
 function partOfDay(h: number) {
@@ -39,6 +40,7 @@ export function Greeting() {
           <span style={{ width: "0%" }} />
         </div>
       </div>
+      <QuickAddField />
     </div>
   );
 }
