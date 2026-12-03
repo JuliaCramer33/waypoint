@@ -41,7 +41,7 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 3. Captain's Log, Command Deck, Counter display (Bridge) and the Flight Plan views ✅
 4. Duty Roster: to-dos, chores (with XP), homework ✅
 5. Training Sims ✅
-6. Galley (check in with the owner before starting)
+6. Galley ✅
 7. Rations (check in with the owner before starting)
 8. Ship's Alerts + push
 9. Flight Plan Google Calendar sync, day suggestions, Google Tasks
