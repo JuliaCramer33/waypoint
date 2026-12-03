@@ -43,7 +43,7 @@ Other devices join with the household passcode. Tick "shared device" for the cou
 5. Training Sims ✅
 6. Galley ✅
 7. Rations (check in with the owner before starting)
-8. Ship's Alerts + push
+8. Ship's Alerts + push ✅ (scheduler: Supabase pg_cron every 5 min → /api/push/tick on the public domain; push keys live in app_secrets, the tick secret in Vault)
 9. Flight Plan Google Calendar sync, day suggestions, Google Tasks
 10. Crew
 
