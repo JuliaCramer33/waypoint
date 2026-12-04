@@ -18,6 +18,8 @@ import { Notifications } from "@/app/(ship)/alerts/Notifications";
 import { CrewRoster } from "@/app/(ship)/crew/CrewRoster";
 import { GalleyDeck } from "@/app/(ship)/galley/GalleyDeck";
 import { STARTER_MEALS, type Meal } from "@/lib/galley";
+import { RationsDeck } from "@/app/(ship)/rations/RationsDeck";
+import { STARTER_FOODS, type Entry, type Food } from "@/lib/rations";
 
 // Development-only preview of the calendar, home and counter screens with sample data.
 export default async function DevDeck({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
@@ -121,7 +123,11 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
   return (
     <MemberProvider member={view === "kid" || view === "galley-kid" ? crew[2] : crew[0]}>
       <div className={shell.main}>
-        {view === "alerts" ? (
+        {view === "rations" || view === "rations-empty" || view === "rations-bento" ? (
+          <SectionPage href="/rations">
+            <RationsDeck initial={rationsData(view, today)} />
+          </SectionPage>
+        ) : view === "alerts" ? (
           <SectionPage href="/alerts">
             <div style={{ display: "grid", gap: "var(--space-6)" }}>
               <Notifications />
@@ -171,4 +177,31 @@ export default async function DevDeck({ searchParams }: { searchParams: Promise<
       </div>
     </MemberProvider>
   );
+}
+
+function rationsData(view: string, today: Ymd) {
+  const foods: Food[] = STARTER_FOODS.map((f, i) => ({ ...f, id: `f${i}`, favorite: i % 9 === 0 }));
+  if (view === "rations-empty") return { ok: true, foods: [], entries: [], goals: { protein_goal: 95, fiber_goal: 25, water_goal: 8, bento_days: false } };
+  const find = (n: string) => foods.find((f) => f.name === n)!;
+  let k = 0;
+  const e = (date: Ymd, slot: Entry["slot"], name: string, logged = true): Entry => {
+    const f = name === "Water" ? null : find(name);
+    return { id: `e${k++}`, date, slot, name, food_id: f?.id ?? null, protein: f?.protein ?? 0, fiber: f?.fiber ?? 0, logged, logged_at: null };
+  };
+  const entries: Entry[] = [
+    e(today, "drink", "Protein coffee"),
+    e(today, "breakfast", "Oatmeal + chia & berries"),
+    e(today, "morning", "String cheese"),
+    e(today, "water", "Water"),
+    e(today, "water", "Water"),
+    e(today, "water", "Water"),
+    ...(view === "rations-bento"
+      ? [e(today, "bento", "Turkey roll-ups"), e(today, "bento", "Snap peas", false), e(today, "bento", "Pistachios", false), e(today, "bento", "Hummus"), e(today, "bento", "Dark chocolate", false)]
+      : [e(today, "lunch", "Turkey sandwich on whole grain")]),
+    ...[1, 2, 3, 4, 5, 6].flatMap((d) => {
+      const day = addDays(today, -d);
+      return [e(day, "drink", "Fairlife milk"), e(day, "breakfast", d % 2 ? "Hearty oatmeal with Fairlife" : "Greek yogurt bowl"), e(day, "lunch", "Rotisserie chicken + bagged salad"), ...(d % 3 ? [e(day, "afternoon", "Tuna packet"), e(day, "afternoon", "Pear")] : [])];
+    }),
+  ];
+  return { ok: true, foods, entries, goals: { protein_goal: 95, fiber_goal: 25, water_goal: 8, bento_days: view === "rations-bento" } };
 }
